@@ -1,0 +1,74 @@
+name: CI - Backend
+
+on:
+  push:
+    paths:
+      - "backend/**"
+      - ".github/workflows/ci-backend.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/ci-backend.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  ruff:
+    name: Ruff
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Baixar o repositorio
+        uses: actions/checkout@v7
+
+      - name: Instalar o Poetry
+        run: pipx install poetry==2.5.2
+
+      - name: Preparar o Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: "poetry"
+          cache-dependency-path: backend/poetry.lock
+
+      - name: Instalar as dependencias do backend
+        run: poetry install --no-root --no-interaction
+
+      - name: Conferir a formatacao
+        run: poetry run ruff format --check .
+
+      - name: Rodar o lint
+        run: poetry run ruff check .
+
+  pytest:
+    name: Pytest
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Baixar o repositorio
+        uses: actions/checkout@v7
+
+      - name: Instalar o Poetry
+        run: pipx install poetry==2.5.2
+
+      - name: Preparar o Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: "poetry"
+          cache-dependency-path: backend/poetry.lock
+
+      - name: Instalar as dependencias do backend
+        run: poetry install --no-root --no-interaction
+
+      - name: Rodar os testes
+        run: poetry run python -m pytest tests
