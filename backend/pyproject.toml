@@ -1,0 +1,27 @@
+[project]
+name = "sistema-armarios"
+version = "0.1.0"
+description = "Backend do sistema de reserva de armários da biblioteca do Inatel"
+authors = [
+    {name = "LuccaMadeira10",email = "153785648+LuccaMadeira10@users.noreply.github.com"}
+]
+requires-python = ">=3.11,<4.0"
+dependencies = [
+    "fastapi (>=0.165.0,<0.166.0)",
+    "uvicorn (>=0.54.0,<0.55.0)"
+]
+
+[tool.poetry]
+# O backend é uma aplicação, não uma biblioteca para publicar no PyPI
+package-mode = false
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "pytest (>=9.2.0,<10.0.0)",
+    "httpx (>=0.29.0,<0.30.0)",
+    "ruff (>=0.17.6,<0.18.0)"
+]
