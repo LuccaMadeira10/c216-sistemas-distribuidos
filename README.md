@@ -16,11 +16,12 @@ Nesta etapa inicial, o backend já está configurado com:
 - Python 3.11 ou superior
 - Poetry, para o gerenciamento das dependências
 - FastAPI e Uvicorn, para a API
-- Pytest e HTTPX, para os testes
+- Pytest, HTTPX e pytest-cov, para os testes
 - Ruff, para lint e formatação
 - Makefile, para centralizar os comandos
 - Docker e Docker Compose, para rodar os serviços em containers
 - PostgreSQL, como banco de dados
+- GitHub Actions, para o CI
 
 Por enquanto a API tem apenas a rota `GET /`, que mostra se ela está funcionando. O Docker Compose já sobe o backend junto com o PostgreSQL, mas o backend ainda não se conecta ao banco.
 
@@ -55,3 +56,12 @@ make run
 
 A API fica disponível em http://localhost:8001.
 
+## Testes
+
+```
+make test
+```
+
+Para ver a cobertura dos testes, rode `make coverage` e abra o arquivo `backend/htmlcov/index.html` no navegador.
+
+O GitHub Actions roda o Ruff e o Pytest sempre que algo no backend muda.
