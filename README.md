@@ -19,4 +19,39 @@ Nesta etapa inicial, o backend já está configurado com:
 - Pytest e HTTPX, para os testes
 - Ruff, para lint e formatação
 - Makefile, para centralizar os comandos
+- Docker e Docker Compose, para rodar os serviços em containers
+- PostgreSQL, como banco de dados
+
+Por enquanto a API tem apenas a rota `GET /`, que mostra se ela está funcionando. O Docker Compose já sobe o backend junto com o PostgreSQL, mas o backend ainda não se conecta ao banco.
+
+## Como executar
+
+### Com Docker
+
+Precisa ter o Docker e o Docker Compose instalados.
+
+```
+make docker-up
+```
+
+A API fica disponível em http://localhost:8001.
+
+Para parar os containers:
+
+```
+make docker-down
+```
+
+Também tem os comandos `make docker-build`, `make docker-logs`, `make docker-restart`, `make shell` (abre um terminal no container do backend) e `make docker-clean` (apaga também os dados do banco). O `make help` mostra a lista completa.
+
+### Sem Docker
+
+Precisa ter o Python 3.11 ou superior, o Poetry e o Make instalados.
+
+```
+make install
+make run
+```
+
+A API fica disponível em http://localhost:8001.
 
