@@ -1,0 +1,48 @@
+services:
+  backend:
+    build: ./backend
+    image: armarios-backend
+    ports:
+      - "8001:8000"
+    environment:
+      # o backend ainda nao usa o banco, mas ja deixa as variaveis prontas
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: armarios_db
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - armarios-network
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: armarios_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - armarios_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d armarios_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - armarios-network
+
+networks:
+  armarios-network:
+    name: armarios-network
+
+volumes:
+  armarios_data:
