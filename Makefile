@@ -4,19 +4,21 @@ POETRY := poetry
 BACKEND_DIR := backend
 API_PORT := 8001
 PYTEST := cd $(BACKEND_DIR) && $(POETRY) run python -m pytest tests
+COVERAGE := cd $(BACKEND_DIR) && $(POETRY) run python -m pytest --cov=app --cov-report=term-missing --cov-report=html tests
 UVICORN := cd $(BACKEND_DIR) && $(POETRY) run uvicorn
 RUFF := cd $(BACKEND_DIR) && $(POETRY) run ruff
 COMPOSE := docker compose
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install check test lint format run clean shell docker-build docker-up docker-down docker-logs docker-restart docker-clean
+.PHONY: help install check test coverage lint format run clean shell docker-build docker-up docker-down docker-logs docker-restart docker-clean
 
 help:
 	@echo "Sistema de Reserva de Armarios - comandos disponiveis:"
 	@echo "  make install        - instala as dependencias do backend"
 	@echo "  make check          - confere se o poetry.lock esta atualizado"
 	@echo "  make test           - roda os testes do backend"
+	@echo "  make coverage       - roda os testes e gera o relatorio de cobertura"
 	@echo "  make lint           - procura problemas no codigo"
 	@echo "  make format         - formata o codigo do backend"
 	@echo "  make run            - sobe a API na porta $(API_PORT)"
@@ -37,6 +39,9 @@ check:
 
 test:
 	$(PYTEST)
+
+coverage:
+	$(COVERAGE)
 
 lint:
 	$(RUFF) check .
