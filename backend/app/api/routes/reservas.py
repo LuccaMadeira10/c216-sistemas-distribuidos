@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Path
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
@@ -11,6 +11,9 @@ from app.services.reserva import ConflitoReserva
 router = APIRouter(prefix="/reservas", tags=["Reservas"])
 
 Banco = Annotated[Session, Depends(get_db)]
+# maior numero que cabe numa coluna integer do postgres
+ReservaId = Annotated[int, Path(ge=1, le=2_147_483_647)]
+Matricula = Annotated[int, Path(ge=1, le=9999)]
 
 
 @router.get("", response_model=list[Reserva])
@@ -19,7 +22,7 @@ def listar_reservas(db: Banco):
 
 
 @router.get("/matricula/{matricula}", response_model=Reserva)
-def buscar_por_matricula(matricula: int, db: Banco):
+def buscar_por_matricula(matricula: Matricula, db: Banco):
     reserva = reserva_service.buscar_por_matricula(db, matricula)
     if reserva is None:
         raise HTTPException(status_code=404, detail="Matricula sem reserva")
@@ -27,7 +30,7 @@ def buscar_por_matricula(matricula: int, db: Banco):
 
 
 @router.get("/{reserva_id}", response_model=Reserva)
-def buscar_reserva(reserva_id: int, db: Banco):
+def buscar_reserva(reserva_id: ReservaId, db: Banco):
     reserva = reserva_service.buscar_reserva(db, reserva_id)
     if reserva is None:
         raise HTTPException(status_code=404, detail="Reserva nao encontrada")
@@ -43,7 +46,7 @@ def criar_reserva(reserva: ReservaCreate, db: Banco):
 
 
 @router.put("/{reserva_id}", response_model=Reserva)
-def substituir_reserva(reserva_id: int, reserva: ReservaCreate, db: Banco):
+def substituir_reserva(reserva_id: ReservaId, reserva: ReservaCreate, db: Banco):
     try:
         reserva_atualizada = reserva_service.substituir_reserva(db, reserva_id, reserva)
     except ConflitoReserva as erro:
@@ -55,7 +58,7 @@ def substituir_reserva(reserva_id: int, reserva: ReservaCreate, db: Banco):
 
 
 @router.patch("/{reserva_id}", response_model=Reserva)
-def atualizar_reserva(reserva_id: int, reserva: ReservaUpdate, db: Banco):
+def atualizar_reserva(reserva_id: ReservaId, reserva: ReservaUpdate, db: Banco):
     try:
         reserva_atualizada = reserva_service.atualizar_reserva(db, reserva_id, reserva)
     except ConflitoReserva as erro:
@@ -67,7 +70,7 @@ def atualizar_reserva(reserva_id: int, reserva: ReservaUpdate, db: Banco):
 
 
 @router.delete("/{reserva_id}", status_code=204)
-def cancelar_reserva(reserva_id: int, db: Banco):
+def cancelar_reserva(reserva_id: ReservaId, db: Banco):
     reserva_cancelada = reserva_service.cancelar_reserva(db, reserva_id)
     if reserva_cancelada is None:
         raise HTTPException(status_code=404, detail="Reserva nao encontrada")

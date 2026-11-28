@@ -185,3 +185,18 @@ def test_reserva_inexistente_retorna_404(cliente, dados_reserva, metodo):
 
     assert resposta.status_code == 404
     assert resposta.json() == {"detail": "Reserva nao encontrada"}
+
+
+@pytest.mark.parametrize("metodo", ["GET", "PUT", "PATCH", "DELETE"])
+@pytest.mark.parametrize("reserva_id", [0, 99999999999])
+def test_id_fora_do_limite_retorna_422(cliente, dados_reserva, metodo, reserva_id):
+    resposta = cliente.request(metodo, f"/reservas/{reserva_id}", json=dados_reserva)
+
+    assert resposta.status_code == 422
+
+
+@pytest.mark.parametrize("matricula", [0, 10000, 99999999999])
+def test_buscar_matricula_fora_do_limite_retorna_422(cliente, matricula):
+    resposta = cliente.get(f"/reservas/matricula/{matricula}")
+
+    assert resposta.status_code == 422
