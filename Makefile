@@ -11,7 +11,7 @@ COMPOSE := docker compose
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install check test test-unit test-integration coverage lint format run clean shell docker-build docker-up docker-down docker-logs docker-restart docker-clean
+.PHONY: help install check test test-unit test-integration coverage lint format run clean shell docker-build docker-up docker-down docker-logs docker-restart docker-clean logs-api db-upgrade db-migration db-current db-test-create
 
 help:
 	@echo "Sistema de Reserva de Armarios - comandos disponiveis:"
@@ -32,6 +32,11 @@ help:
 	@echo "  make docker-logs    - mostra os logs dos containers"
 	@echo "  make docker-restart - reinicia os containers"
 	@echo "  make docker-clean   - remove os containers e o volume do banco (apaga os dados)"
+	@echo "  make logs-api       - mostra so os logs da API"
+	@echo "  make db-upgrade     - aplica as migrations no banco local"
+	@echo "  make db-migration msg=nome - gera uma migration nova pra revisar"
+	@echo "  make db-current     - mostra em qual migration o banco esta"
+	@echo "  make db-test-create - cria o banco de testes (so na primeira vez)"
 
 install:
 	cd $(BACKEND_DIR) && $(POETRY) install
@@ -80,6 +85,21 @@ docker-logs:
 
 docker-restart:
 	$(COMPOSE) restart
+
+logs-api:
+	$(COMPOSE) logs -f backend
+
+db-upgrade:
+	cd $(BACKEND_DIR) && $(POETRY) run alembic upgrade head
+
+db-migration:
+	cd $(BACKEND_DIR) && $(POETRY) run alembic revision --autogenerate -m "$(msg)"
+
+db-current:
+	cd $(BACKEND_DIR) && $(POETRY) run alembic current
+
+db-test-create:
+	$(COMPOSE) exec db createdb -U postgres armarios_test
 
 # o -v apaga o volume junto, ou seja, todas as reservas salvas no banco
 docker-clean:
