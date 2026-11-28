@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import { ReservaForm } from "../../src/components/ReservaForm";
 
 function renderizar(props = {}) {
-  const onSalvar = vi.fn(() => null);
+  const onSalvar = vi.fn().mockResolvedValue(undefined);
   render(
     <ReservaForm
       inicial={{ numero_armario: 12 }}
@@ -61,21 +61,51 @@ it("envia os dados com o número do armário", async () => {
   });
 });
 
-it("mostra o erro devolvido ao salvar", async () => {
+const reservaPreenchida = {
+  numero_armario: 12,
+  nome: "Matheus",
+  matricula: 1234,
+  descricao: "Livros",
+};
+
+it("mostra o erro da API e mantém os campos preenchidos", async () => {
   const user = userEvent.setup();
   renderizar({
-    inicial: {
-      numero_armario: 12,
-      nome: "Matheus",
-      matricula: 1234,
-      descricao: "Livros",
-    },
-    onSalvar: () => "Essa matrícula já tem uma reserva.",
+    inicial: reservaPreenchida,
+    onSalvar: vi
+      .fn()
+      .mockRejectedValue(new Error("Essa matrícula já tem uma reserva")),
   });
 
   await user.click(screen.getByRole("button", { name: "Confirmar reserva" }));
 
-  expect(screen.getByRole("alert")).toHaveTextContent(
-    "Essa matrícula já tem uma reserva.",
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Essa matrícula já tem uma reserva",
   );
+  expect(screen.getByLabelText("Nome completo")).toHaveValue("Matheus");
+  expect(screen.getByLabelText("Matrícula")).toHaveValue("1234");
+});
+
+it("bloqueia o botão enquanto a reserva está sendo salva", async () => {
+  const user = userEvent.setup();
+  let terminar;
+  const onSalvar = vi.fn(
+    () =>
+      new Promise((resolve) => {
+        terminar = resolve;
+      }),
+  );
+  renderizar({ inicial: reservaPreenchida, onSalvar });
+
+  await user.click(screen.getByRole("button", { name: "Confirmar reserva" }));
+
+  const botao = screen.getByRole("button", { name: "Salvando..." });
+  expect(botao).toBeDisabled();
+  await user.click(botao);
+  expect(onSalvar).toHaveBeenCalledTimes(1);
+
+  terminar();
+  expect(
+    await screen.findByRole("button", { name: "Confirmar reserva" }),
+  ).toBeEnabled();
 });

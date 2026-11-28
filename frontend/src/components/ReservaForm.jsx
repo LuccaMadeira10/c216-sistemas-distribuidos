@@ -26,6 +26,7 @@ export function ReservaForm({
   const [descricao, setDescricao] = useState(inicial.descricao ?? "");
   const [erros, setErros] = useState({});
   const [erroGeral, setErroGeral] = useState(null);
+  const [salvando, setSalvando] = useState(false);
 
   function alterar(campo, setValor) {
     return (evento) => {
@@ -34,17 +35,25 @@ export function ReservaForm({
     };
   }
 
-  function enviar(evento) {
+  async function enviar(evento) {
     evento.preventDefault();
+    if (salvando) return;
+    setErroGeral(null);
     const resultado = validarReserva({ nome, matricula, descricao });
     setErros(resultado.erros);
     if (Object.keys(resultado.erros).length > 0) return;
 
-    const erro = onSalvar({
-      ...resultado.valores,
-      numero_armario: Number(numeroArmario),
-    });
-    setErroGeral(erro);
+    setSalvando(true);
+    try {
+      await onSalvar({
+        ...resultado.valores,
+        numero_armario: Number(numeroArmario),
+      });
+    } catch (erro) {
+      setErroGeral(erro.message);
+    } finally {
+      setSalvando(false);
+    }
   }
 
   return (
@@ -142,9 +151,10 @@ export function ReservaForm({
         </button>
         <button
           type="submit"
-          className="rounded-xl bg-emerald-800 px-4 py-2.5 font-semibold text-white hover:bg-emerald-900"
+          disabled={salvando}
+          className="rounded-xl bg-emerald-800 px-4 py-2.5 font-semibold text-white hover:bg-emerald-900 disabled:cursor-wait disabled:opacity-60"
         >
-          {textoSalvar}
+          {salvando ? "Salvando..." : textoSalvar}
         </button>
       </div>
     </form>

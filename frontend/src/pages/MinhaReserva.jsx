@@ -2,36 +2,51 @@ import { useState } from "react";
 import { CancelarReserva } from "../components/CancelarReserva";
 import { Modal } from "../components/Modal";
 import { ReservaForm } from "../components/ReservaForm";
-import { formatarData } from "../reservas";
+import { buscarPorMatricula } from "../services/reservas";
 import { validarMatricula } from "../validation";
 
-export function MinhaReserva({ reservas, armarios, onEditar, onCancelar }) {
+function formatarData(data) {
+  return new Date(data).toLocaleString("pt-BR", {
+    dateStyle: "short",
+    timeStyle: "short",
+  });
+}
+
+export function MinhaReserva({ armarios, onEditar, onCancelar }) {
   const [busca, setBusca] = useState("");
   const [erroBusca, setErroBusca] = useState(null);
-  const [matricula, setMatricula] = useState(null);
+  const [buscando, setBuscando] = useState(false);
+  const [buscou, setBuscou] = useState(false);
+  const [reserva, setReserva] = useState(null);
   const [janela, setJanela] = useState(null);
 
-  const reserva = reservas.find((item) => item.matricula === matricula);
-
-  function buscar(evento) {
+  async function buscar(evento) {
     evento.preventDefault();
     const resultado = validarMatricula(busca);
     setErroBusca(resultado.erro);
-    setMatricula(resultado.valor);
-  }
+    if (resultado.erro) return;
 
-  function salvarEdicao(dados) {
-    const erro = onEditar(reserva.id, dados);
-    if (!erro) {
-      setMatricula(dados.matricula);
-      setBusca(String(dados.matricula));
-      setJanela(null);
+    setBuscando(true);
+    try {
+      setReserva(await buscarPorMatricula(resultado.valor));
+      setBuscou(true);
+    } catch (erro) {
+      setErroBusca(erro.message);
+    } finally {
+      setBuscando(false);
     }
-    return erro;
   }
 
-  function confirmarCancelamento() {
-    onCancelar(reserva.id);
+  async function salvarEdicao(dados) {
+    const atualizada = await onEditar(reserva.id, dados);
+    setReserva(atualizada);
+    setBusca(String(atualizada.matricula));
+    setJanela(null);
+  }
+
+  async function confirmarCancelamento() {
+    await onCancelar(reserva.id);
+    setReserva(null);
     setJanela(null);
   }
 
@@ -73,9 +88,10 @@ export function MinhaReserva({ reservas, armarios, onEditar, onCancelar }) {
         </div>
         <button
           type="submit"
-          className="rounded-xl bg-emerald-800 px-5 py-2.5 font-semibold text-white hover:bg-emerald-900"
+          disabled={buscando}
+          className="rounded-xl bg-emerald-800 px-5 py-2.5 font-semibold text-white hover:bg-emerald-900 disabled:cursor-wait disabled:opacity-60"
         >
-          Buscar
+          {buscando ? "Buscando..." : "Buscar"}
         </button>
       </form>
       {erroBusca && (
@@ -84,7 +100,7 @@ export function MinhaReserva({ reservas, armarios, onEditar, onCancelar }) {
         </p>
       )}
 
-      {matricula !== null && !reserva && (
+      {buscou && !reserva && !erroBusca && (
         <p className="rounded-2xl border border-dashed border-stone-300 p-6 text-center text-stone-600">
           Nenhuma reserva para essa matrícula.
         </p>

@@ -1,59 +1,66 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Mensagem } from "./components/Mensagem";
 import { Navbar } from "./components/Navbar";
 import { Armarios } from "./pages/Armarios";
 import { BoasVindas } from "./pages/BoasVindas";
 import { MinhaReserva } from "./pages/MinhaReserva";
-import { montarArmarios, procurarConflito } from "./reservas";
+import { listarArmarios } from "./services/armarios";
+import {
+  cancelarReserva,
+  criarReserva,
+  editarReserva,
+} from "./services/reservas";
 
 export default function App() {
   const [pagina, setPagina] = useState("inicio");
-  const [reservas, setReservas] = useState([]);
-  const [proximoId, setProximoId] = useState(1);
+  const [armarios, setArmarios] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erroCarga, setErroCarga] = useState(null);
   const [mensagem, setMensagem] = useState(null);
 
-  const armarios = montarArmarios(reservas);
+  const carregarArmarios = useCallback(async () => {
+    try {
+      setArmarios(await listarArmarios());
+      setErroCarga(null);
+    } catch (erro) {
+      setErroCarga(erro.message);
+    } finally {
+      setCarregando(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    carregarArmarios();
+  }, [carregarArmarios]);
 
   function navegar(destino) {
     setMensagem(null);
     setPagina(destino);
   }
 
-  function reservar(dados) {
-    const conflito = procurarConflito(reservas, dados);
-    if (conflito) return conflito;
-
-    setReservas([
-      ...reservas,
-      { ...dados, id: proximoId, criada_em: new Date().toISOString() },
-    ]);
-    setProximoId(proximoId + 1);
+  async function reservar(dados) {
+    await criarReserva(dados);
     setMensagem({
       tipo: "sucesso",
       texto: `Armário ${dados.numero_armario} reservado.`,
     });
-    return null;
+    await carregarArmarios();
   }
 
-  function editar(id, dados) {
-    const conflito = procurarConflito(reservas, dados, id);
-    if (conflito) return conflito;
-
-    setReservas(
-      reservas.map((reserva) =>
-        reserva.id === id ? { ...reserva, ...dados } : reserva,
-      ),
-    );
+  async function editar(id, dados) {
+    const reserva = await editarReserva(id, dados);
     setMensagem({ tipo: "sucesso", texto: "Reserva atualizada." });
-    return null;
+    await carregarArmarios();
+    return reserva;
   }
 
-  function cancelar(id) {
-    setReservas(reservas.filter((reserva) => reserva.id !== id));
+  async function cancelar(id) {
+    await cancelarReserva(id);
     setMensagem({
       tipo: "sucesso",
       texto: "Reserva cancelada. O armário está livre.",
     });
+    await carregarArmarios();
   }
 
   return (
@@ -64,11 +71,15 @@ export default function App() {
           <BoasVindas onComecar={() => navegar("armarios")} />
         )}
         {pagina === "armarios" && (
-          <Armarios armarios={armarios} onReservar={reservar} />
+          <Armarios
+            armarios={armarios}
+            carregando={carregando}
+            erro={erroCarga}
+            onReservar={reservar}
+          />
         )}
         {pagina === "minha-reserva" && (
           <MinhaReserva
-            reservas={reservas}
             armarios={armarios}
             onEditar={editar}
             onCancelar={cancelar}

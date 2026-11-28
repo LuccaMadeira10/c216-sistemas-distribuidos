@@ -5,7 +5,7 @@ import { Modal } from "../components/Modal";
 import { ReservaForm } from "../components/ReservaForm";
 import { ResumoArmarios } from "../components/ResumoArmarios";
 
-export function Armarios({ armarios, onReservar }) {
+export function Armarios({ armarios, carregando, erro, onReservar }) {
   const [filtro, setFiltro] = useState("todos");
   const [selecionado, setSelecionado] = useState(null);
 
@@ -15,10 +15,9 @@ export function Armarios({ armarios, onReservar }) {
     return true;
   });
 
-  function salvar(dados) {
-    const erro = onReservar(dados);
-    if (!erro) setSelecionado(null);
-    return erro;
+  async function salvar(dados) {
+    await onReservar(dados);
+    setSelecionado(null);
   }
 
   return (
@@ -32,22 +31,41 @@ export function Armarios({ armarios, onReservar }) {
         </p>
       </div>
 
-      <ResumoArmarios armarios={armarios} />
+      {carregando && (
+        <p role="status" className="py-10 text-center text-stone-600">
+          Carregando armários...
+        </p>
+      )}
 
-      <div className="space-y-4 rounded-2xl border border-stone-200 bg-white p-4 sm:p-6">
-        <FiltroArmarios filtro={filtro} onChange={setFiltro} />
-        <GradeArmarios armarios={visiveis} onSelecionar={setSelecionado} />
-        <div className="flex flex-wrap gap-4 text-xs text-stone-600">
-          <span className="flex items-center gap-1.5">
-            <span className="size-3 rounded border border-emerald-400 bg-emerald-50" />
-            Disponível
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="size-3 rounded bg-stone-200" />
-            Reservado
-          </span>
-        </div>
-      </div>
+      {!carregando && erro && (
+        <p
+          role="alert"
+          className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-red-800"
+        >
+          {erro}
+        </p>
+      )}
+
+      {!carregando && !erro && (
+        <>
+          <ResumoArmarios armarios={armarios} />
+
+          <div className="space-y-4 rounded-2xl border border-stone-200 bg-white p-4 sm:p-6">
+            <FiltroArmarios filtro={filtro} onChange={setFiltro} />
+            <GradeArmarios armarios={visiveis} onSelecionar={setSelecionado} />
+            <div className="flex flex-wrap gap-4 text-xs text-stone-600">
+              <span className="flex items-center gap-1.5">
+                <span className="size-3 rounded border border-emerald-400 bg-emerald-50" />
+                Disponível
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="size-3 rounded bg-stone-200" />
+                Reservado
+              </span>
+            </div>
+          </div>
+        </>
+      )}
 
       {selecionado && (
         <Modal titulo="Realizar reserva" onFechar={() => setSelecionado(null)}>
