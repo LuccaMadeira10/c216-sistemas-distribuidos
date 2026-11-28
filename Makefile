@@ -8,10 +8,12 @@ COVERAGE := cd $(BACKEND_DIR) && $(POETRY) run python -m pytest --cov=app --cov-
 UVICORN := cd $(BACKEND_DIR) && $(POETRY) run uvicorn
 RUFF := cd $(BACKEND_DIR) && $(POETRY) run ruff
 COMPOSE := docker compose
+NPM := npm --prefix frontend
 
 .DEFAULT_GOAL := help
 
 .PHONY: help install check test test-unit test-integration coverage lint format run clean shell docker-build docker-up docker-down docker-logs docker-restart docker-clean logs-api db-upgrade db-migration db-current db-test-create
+.PHONY: frontend-install frontend-dev frontend-lint frontend-format frontend-check frontend-test frontend-test-e2e frontend-build check-all
 
 help:
 	@echo "Sistema de Reserva de Armarios - comandos disponiveis:"
@@ -37,6 +39,15 @@ help:
 	@echo "  make db-migration msg=nome - gera uma migration nova pra revisar"
 	@echo "  make db-current     - mostra em qual migration o banco esta"
 	@echo "  make db-test-create - cria o banco de testes (so na primeira vez)"
+	@echo "  make frontend-install - instala as dependencias do frontend"
+	@echo "  make frontend-dev   - sobe o frontend em http://localhost:5173"
+	@echo "  make frontend-lint  - procura problemas no codigo do frontend"
+	@echo "  make frontend-format - formata o codigo do frontend"
+	@echo "  make frontend-check - confere lint e formatacao do frontend"
+	@echo "  make frontend-test  - roda os testes do Vitest"
+	@echo "  make frontend-test-e2e - roda os testes do Playwright"
+	@echo "  make frontend-build - gera o build do frontend"
+	@echo "  make check-all      - confere backend e frontend de uma vez"
 
 install:
 	cd $(BACKEND_DIR) && $(POETRY) install
@@ -104,3 +115,31 @@ db-test-create:
 # o -v apaga o volume junto, ou seja, todas as reservas salvas no banco
 docker-clean:
 	$(COMPOSE) down -v
+
+frontend-install:
+	$(NPM) ci
+
+frontend-dev:
+	$(NPM) run dev
+
+frontend-lint:
+	$(NPM) run lint
+
+frontend-format:
+	$(NPM) run format
+
+frontend-check:
+	$(NPM) run check
+
+frontend-test:
+	$(NPM) run test
+
+frontend-test-e2e:
+	$(NPM) run test:e2e
+
+frontend-build:
+	$(NPM) run build
+
+check-all:
+	$(RUFF) format --check .
+	$(MAKE) lint test frontend-check frontend-test frontend-build frontend-test-e2e
