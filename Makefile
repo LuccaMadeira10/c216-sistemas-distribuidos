@@ -29,7 +29,7 @@ help:
 	@echo "  make clean          - apaga os caches do Python, Pytest e Ruff"
 	@echo "  make shell          - abre um terminal no container do backend"
 	@echo "  make docker-build   - gera as imagens dos containers"
-	@echo "  make docker-up      - sobe o backend e o banco em segundo plano"
+	@echo "  make docker-up      - sobe o banco, o backend e o frontend em segundo plano"
 	@echo "  make docker-down    - para e remove os containers"
 	@echo "  make docker-logs    - mostra os logs dos containers"
 	@echo "  make docker-restart - reinicia os containers"
