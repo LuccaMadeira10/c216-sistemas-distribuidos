@@ -61,7 +61,23 @@ Exemplo de reserva:
 
 No site tem as telas de boas-vindas, armários e minha reserva, com os pop-ups de reservar, editar e cancelar. A documentação da API fica em http://localhost:8001/docs.
 
-## Estrutura
+Endpoints da API:
+
+| Método | Rota | O que faz |
+| --- | --- | --- |
+| `GET` | `/` | confere se a API está no ar |
+| `GET` | `/armarios?status=disponivel` | lista os armários (o `status` é opcional: `disponivel` ou `reservado`) |
+| `GET` | `/reservas` | lista as reservas |
+| `GET` | `/reservas/{id}` | busca uma reserva pelo id |
+| `GET` | `/reservas/matricula/{matricula}` | busca a reserva de uma matrícula |
+| `POST` | `/reservas` | cria uma reserva |
+| `PUT` | `/reservas/{id}` | troca todos os dados da reserva |
+| `PATCH` | `/reservas/{id}` | muda só os campos enviados |
+| `DELETE` | `/reservas/{id}` | cancela a reserva |
+
+Quando o armário ou a matrícula já estão em uso, a API responde `409`, e quando a reserva não existe, `404`.
+
+## Estrutura resumida
 
 ```
 .
@@ -88,8 +104,8 @@ No site tem as telas de boas-vindas, armários e minha reserva, com os pop-ups d
 
 ## Pré-requisitos
 
-- Docker e Docker Compose, pra rodar o projeto inteiro
-- Pra rodar sem Docker: Python 3.11 ou superior, Poetry, Make e Node.js
+- Docker, Docker Compose e Make, pra rodar o projeto inteiro
+- Pra rodar sem Docker: Python 3.11 ou superior, Poetry, Make e Node.js 24
 
 ## Variáveis de ambiente
 
@@ -162,7 +178,7 @@ O site abre em http://localhost:5173.
 
 ## Testes
 
-Os testes de integração usam um banco separado, o `armarios_test`, pra não mexer nas reservas de verdade. Na primeira vez, com os containers rodando, crie esse banco:
+Os testes de integração usam um banco separado, o `armarios_test`, pra não mexer nas reservas de verdade. Na primeira vez, depois do `make install` e com os containers rodando, crie esse banco:
 
 ```
 make db-test-create
@@ -174,11 +190,13 @@ Depois é só rodar:
 make test
 ```
 
+Se o banco de testes estiver em outro endereço, dá pra trocar pela variável `TEST_DATABASE_URL`.
+
 Os testes ficam separados em `unit` e `integration`, e dá pra rodar cada parte com `make test-unit` e `make test-integration`.
 
 Para ver a cobertura dos testes, rode `make coverage` e abra o arquivo `backend/htmlcov/index.html` no navegador.
 
-No frontend:
+No frontend (precisa do `make frontend-install` antes):
 
 ```
 make frontend-test
