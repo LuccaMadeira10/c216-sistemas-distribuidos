@@ -23,7 +23,38 @@ Nesta etapa inicial, o backend já está configurado com:
 - PostgreSQL, como banco de dados
 - GitHub Actions, para o CI
 
-Por enquanto a API tem apenas a rota `GET /`, que mostra se ela está funcionando. O Docker Compose já sobe o backend junto com o PostgreSQL, mas o backend ainda não se conecta ao banco.
+Por enquanto as reservas ficam em memória, então somem quando a API reinicia. O Docker Compose já sobe o backend junto com o PostgreSQL, mas o backend ainda não se conecta ao banco.
+
+## API
+
+A biblioteca tem 100 armários, numerados de 1 a 100.
+
+| Método | Caminho | O que faz |
+| --- | --- | --- |
+| GET | `/` | mostra se a API está funcionando |
+| GET | `/armarios` | lista os armários (dá pra filtrar com `?status=disponivel` ou `?status=reservado`) |
+| GET | `/reservas` | lista as reservas |
+| GET | `/reservas/{reserva_id}` | busca uma reserva |
+| GET | `/reservas/matricula/{matricula}` | busca a reserva de um aluno pela matrícula |
+| POST | `/reservas` | faz uma reserva |
+| PUT | `/reservas/{reserva_id}` | edita todos os dados da reserva |
+| PATCH | `/reservas/{reserva_id}` | edita só os campos enviados, por exemplo para trocar de armário |
+| DELETE | `/reservas/{reserva_id}` | cancela a reserva e libera o armário |
+
+Exemplo de reserva:
+
+```json
+{
+  "numero_armario": 12,
+  "nome": "Ana Souza",
+  "matricula": 1234,
+  "descricao": "Notebook e livros"
+}
+```
+
+Todos os campos são obrigatórios e a matrícula vai de 1 a 9999. Um armário só pode ter uma reserva, e cada matrícula também só pode ter uma reserva. Se tentar reservar um armário ocupado ou usar uma matrícula que já tem reserva, a API responde `409`.
+
+Com a API rodando, dá pra testar tudo em http://localhost:8001/docs.
 
 ## Como executar
 
@@ -62,6 +93,8 @@ A API fica disponível em http://localhost:8001.
 make test
 ```
 
+Os testes ficam separados em `unit` e `integration`, e dá pra rodar cada parte com `make test-unit` e `make test-integration`.
+
 Para ver a cobertura dos testes, rode `make coverage` e abra o arquivo `backend/htmlcov/index.html` no navegador.
 
-O GitHub Actions roda o Ruff e o Pytest sempre que algo no backend muda.
+O GitHub Actions roda o Ruff e o Pytest em todo push e pull request.
