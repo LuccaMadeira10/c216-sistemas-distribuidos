@@ -1,5 +1,7 @@
 # GuardAqui-INATEL — Sistema de Reserva de Armários da Biblioteca
 
+**Aluno:** Lucca Marcondes Madeira — matrícula 420 — Engenharia de Software
+
 ## Tema
 
 Sistema web destinado aos alunos do Inatel para a reserva e o gerenciamento dos armários da biblioteca da faculdade
@@ -32,7 +34,7 @@ O frontend usa:
 - Vitest e Testing Library, para os testes
 - Playwright, para o teste e2e
 
-As reservas ficam salvas no PostgreSQL, então continuam lá mesmo depois de reiniciar a API ou os containers.
+O site conversa com a API, e as reservas ficam salvas no PostgreSQL. Elas continuam lá mesmo depois de atualizar a página ou reiniciar os containers.
 
 ## Funcionalidades
 
@@ -57,23 +59,68 @@ Exemplo de reserva:
 }
 ```
 
-Com a API rodando, dá pra testar tudo em http://localhost:8001/docs.
+No site tem as telas de boas-vindas, armários e minha reserva, com os pop-ups de reservar, editar e cancelar. A documentação da API fica em http://localhost:8001/docs.
 
-O frontend já tem as telas de boas-vindas, armários e minha reserva, com os pop-ups de reservar, editar e cancelar. Por enquanto ele guarda as reservas só no navegador, e a ligação com a API entra na próxima etapa.
+## Estrutura
+
+```
+.
+├── backend/
+│   ├── app/
+│   │   ├── api/routes/     # rotas de status, armários e reservas
+│   │   ├── schemas/        # validação dos dados
+│   │   ├── services/       # regras das reservas
+│   │   ├── repositories/   # consultas ao banco
+│   │   ├── models/         # tabela de reservas
+│   │   └── main.py
+│   ├── alembic/            # migrations
+│   └── tests/              # unit e integration
+├── frontend/
+│   ├── src/
+│   │   ├── pages/          # boas-vindas, armários e minha reserva
+│   │   ├── components/     # grade, pop-ups e formulário
+│   │   └── services/       # chamadas à API
+│   └── tests/              # unit, integration e e2e
+├── compose.yaml
+├── .env.example
+└── Makefile
+```
+
+## Pré-requisitos
+
+- Docker e Docker Compose, pra rodar o projeto inteiro
+- Pra rodar sem Docker: Python 3.11 ou superior, Poetry, Make e Node.js
+
+## Variáveis de ambiente
+
+As configurações ficam no `.env.example`. Pra mudar alguma coisa, copie ele para `.env` e ajuste. Sem o `.env`, o Compose usa os mesmos valores do exemplo.
+
+| Variável | Pra que serve | Padrão |
+| --- | --- | --- |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | usuário, senha e nome do banco | `postgres`, `postgres`, `armarios_db` |
+| `API_PORT` | porta da API no seu computador | `8001` |
+| `DB_PORT` | porta do PostgreSQL no seu computador | `5433` |
+| `FRONTEND_PORT` | porta do site | `5173` |
+| `CORS_ORIGINS` | endereços do site que podem chamar a API | `http://localhost:5173,http://127.0.0.1:5173` |
+| `VITE_API_URL` | endereço da API que o site usa | `http://localhost:8001` |
+
+O `.env` não vai pro Git.
 
 ## Como executar
 
 ### Com Docker
 
-Precisa ter o Docker e o Docker Compose instalados.
+Sobe o banco, a API e o site:
 
 ```
+make docker-build
 make docker-up
 ```
 
-A API fica disponível em http://localhost:8001. Antes de subir, o backend aplica as migrations sozinho, então a tabela de reservas já é criada.
+- Site: http://localhost:5173
+- API: http://localhost:8001
 
-Se mudou alguma coisa no código, rode `make docker-build` antes do `make docker-up`.
+Antes de subir, o backend aplica as migrations sozinho, então a tabela de reservas já é criada. Se mudar alguma coisa no código, rode o `make docker-build` de novo.
 
 Para parar os containers:
 
@@ -81,11 +128,11 @@ Para parar os containers:
 make docker-down
 ```
 
-Também tem os comandos `make docker-build`, `make docker-logs`, `make docker-restart`, `make shell` (abre um terminal no container do backend) e `make docker-clean` (apaga também os dados do banco). O `make help` mostra a lista completa.
+Também tem os comandos `make docker-logs`, `make docker-restart`, `make shell` (abre um terminal no container do backend) e `make docker-clean` (apaga também os dados do banco). O `make help` mostra a lista completa.
 
 ### Sem Docker
 
-Precisa ter o Python 3.11 ou superior, o Poetry e o Make instalados. O banco continua rodando pelo Docker, na porta 5433.
+O banco continua rodando pelo Docker, na porta 5433.
 
 ```
 make install
@@ -96,9 +143,9 @@ make run
 
 A API fica disponível em http://localhost:8001.
 
-### Frontend
+### Frontend sem Docker
 
-Precisa ter o Node.js instalado.
+Precisa da API rodando.
 
 ```
 make frontend-install
@@ -135,11 +182,15 @@ No frontend:
 
 ```
 make frontend-test
-make frontend-test-e2e
+make e2e
 ```
 
-Na primeira vez, o Playwright precisa baixar o navegador: `cd frontend` e depois `npx playwright install chromium`.
+O `make e2e` sobe uma cópia separada do projeto (banco, API e site, em outras portas), roda o Playwright passando pelas três partes e apaga tudo no final. Na primeira vez, o Playwright precisa baixar o navegador: `cd frontend` e depois `npx playwright install chromium`.
 
 O `make check-all` confere o backend e o frontend de uma vez.
 
-O GitHub Actions tem um CI para o backend (Ruff e Pytest) e outro para o frontend (Biome, Vitest, build e Playwright). Cada um roda quando a sua pasta muda.
+O GitHub Actions tem um CI para o backend (Ruff e Pytest) e outro para o frontend (Biome, Vitest, build e o e2e com o projeto inteiro).
+
+## Vídeo
+
+Link:
