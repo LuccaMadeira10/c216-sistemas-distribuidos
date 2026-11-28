@@ -78,14 +78,14 @@ def test_armario_ocupado_retorna_409(cliente, reserva_criada, dados_outra_reserv
     resposta = cliente.post("/reservas", json=dados_outra_reserva)
 
     assert resposta.status_code == 409
-    assert resposta.json() == {"detail": "Esse armario ja esta reservado"}
+    assert resposta.json() == {"detail": "Esse armário já está reservado"}
 
 
 def test_matricula_com_reserva_retorna_409(cliente, reserva_criada, dados_reserva):
     resposta = cliente.post("/reservas", json={**dados_reserva, "numero_armario": 30})
 
     assert resposta.status_code == 409
-    assert resposta.json() == {"detail": "Essa matricula ja tem uma reserva"}
+    assert resposta.json() == {"detail": "Essa matrícula já tem uma reserva"}
 
 
 @pytest.mark.parametrize(
@@ -184,7 +184,7 @@ def test_reserva_inexistente_retorna_404(cliente, dados_reserva, metodo):
     resposta = cliente.request(metodo, "/reservas/999", json=dados_reserva)
 
     assert resposta.status_code == 404
-    assert resposta.json() == {"detail": "Reserva nao encontrada"}
+    assert resposta.json() == {"detail": "Reserva não encontrada"}
 
 
 @pytest.mark.parametrize("metodo", ["GET", "PUT", "PATCH", "DELETE"])

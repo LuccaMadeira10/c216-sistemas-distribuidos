@@ -11,11 +11,11 @@ def verificar_conflitos(repository, numero_armario, matricula, reserva_id=None):
     # a propria reserva nao conta como conflito quando esta sendo editada
     dono_do_armario = repository.get_by_armario(numero_armario)
     if dono_do_armario is not None and dono_do_armario.id != reserva_id:
-        raise ConflitoReserva("Esse armario ja esta reservado")
+        raise ConflitoReserva("Esse armário já está reservado")
 
     reserva_da_matricula = repository.get_by_matricula(matricula)
     if reserva_da_matricula is not None and reserva_da_matricula.id != reserva_id:
-        raise ConflitoReserva("Essa matricula ja tem uma reserva")
+        raise ConflitoReserva("Essa matrícula já tem uma reserva")
 
 
 def listar_reservas(db):

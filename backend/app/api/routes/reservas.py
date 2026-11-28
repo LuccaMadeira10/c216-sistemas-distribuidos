@@ -25,7 +25,7 @@ def listar_reservas(db: Banco):
 def buscar_por_matricula(matricula: Matricula, db: Banco):
     reserva = reserva_service.buscar_por_matricula(db, matricula)
     if reserva is None:
-        raise HTTPException(status_code=404, detail="Matricula sem reserva")
+        raise HTTPException(status_code=404, detail="Matrícula sem reserva")
     return reserva
 
 
@@ -33,7 +33,7 @@ def buscar_por_matricula(matricula: Matricula, db: Banco):
 def buscar_reserva(reserva_id: ReservaId, db: Banco):
     reserva = reserva_service.buscar_reserva(db, reserva_id)
     if reserva is None:
-        raise HTTPException(status_code=404, detail="Reserva nao encontrada")
+        raise HTTPException(status_code=404, detail="Reserva não encontrada")
     return reserva
 
 
@@ -53,7 +53,7 @@ def substituir_reserva(reserva_id: ReservaId, reserva: ReservaCreate, db: Banco)
         raise HTTPException(status_code=409, detail=str(erro)) from erro
 
     if reserva_atualizada is None:
-        raise HTTPException(status_code=404, detail="Reserva nao encontrada")
+        raise HTTPException(status_code=404, detail="Reserva não encontrada")
     return reserva_atualizada
 
 
@@ -65,7 +65,7 @@ def atualizar_reserva(reserva_id: ReservaId, reserva: ReservaUpdate, db: Banco):
         raise HTTPException(status_code=409, detail=str(erro)) from erro
 
     if reserva_atualizada is None:
-        raise HTTPException(status_code=404, detail="Reserva nao encontrada")
+        raise HTTPException(status_code=404, detail="Reserva não encontrada")
     return reserva_atualizada
 
 
@@ -73,4 +73,4 @@ def atualizar_reserva(reserva_id: ReservaId, reserva: ReservaUpdate, db: Banco):
 def cancelar_reserva(reserva_id: ReservaId, db: Banco):
     reserva_cancelada = reserva_service.cancelar_reserva(db, reserva_id)
     if reserva_cancelada is None:
-        raise HTTPException(status_code=404, detail="Reserva nao encontrada")
+        raise HTTPException(status_code=404, detail="Reserva não encontrada")
