@@ -1,8 +1,7 @@
 from fastapi import FastAPI
 
+from app.api.routes.status import router as status_router
+
 app = FastAPI(title="Sistema de Reserva de Armários")
 
-
-@app.get("/")
-def verificar_status():
-    return {"status": "ok"}
+app.include_router(status_router)

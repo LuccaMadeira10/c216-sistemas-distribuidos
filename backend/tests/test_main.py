@@ -1,6 +1,6 @@
 import pytest
 
-from app.main import verificar_status
+from app.api.routes.status import verificar_status
 
 
 def test_verificar_status_retorna_ok():
