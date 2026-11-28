@@ -1,4 +1,9 @@
+from datetime import datetime
+
 import pytest
+from sqlalchemy.orm import Session
+
+from app.models.reserva import Reserva
 
 
 @pytest.fixture
@@ -9,6 +14,34 @@ def dados_outra_reserva():
         "matricula": 4321,
         "descricao": "Mochila",
     }
+
+
+def test_reserva_fica_salva_no_banco(cliente, banco_teste, dados_reserva):
+    resposta = cliente.post("/reservas", json=dados_reserva)
+    assert resposta.status_code == 201
+
+    with Session(banco_teste) as outra_sessao:
+        reserva = outra_sessao.get(Reserva, resposta.json()["id"])
+        assert reserva.nome == "Ana Souza"
+        assert reserva.numero_armario == 12
+        assert reserva.criada_em is not None
+
+
+def test_id_nao_e_reaproveitado_depois_de_cancelar(
+    cliente, reserva_criada, dados_reserva
+):
+    cliente.delete(f"/reservas/{reserva_criada['id']}")
+
+    nova_reserva = cliente.post("/reservas", json=dados_reserva).json()
+
+    assert nova_reserva["id"] > reserva_criada["id"]
+    assert cliente.get(f"/reservas/{reserva_criada['id']}").status_code == 404
+
+
+def test_criada_em_vem_com_fuso_horario(reserva_criada):
+    criada_em = datetime.fromisoformat(reserva_criada["criada_em"])
+
+    assert criada_em.tzinfo is not None
 
 
 def test_criar_reserva_retorna_201(cliente, dados_reserva):
