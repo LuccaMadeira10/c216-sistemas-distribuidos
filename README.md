@@ -211,4 +211,4 @@ O GitHub Actions tem um CI para o backend (Ruff e Pytest) e outro para o fronten
 
 ## Vídeo
 
-Link:
+Link: https://drive.google.com/file/d/1x7v9CP2OkJUyfwo6VCSJJHYKNccb_ot7/view?usp=drivesdk
