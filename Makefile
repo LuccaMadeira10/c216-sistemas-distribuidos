@@ -13,7 +13,7 @@ NPM := npm --prefix frontend
 .DEFAULT_GOAL := help
 
 .PHONY: help install check test test-unit test-integration coverage lint format run clean shell docker-build docker-up docker-down docker-logs docker-restart docker-clean logs-api db-upgrade db-migration db-current db-test-create
-.PHONY: frontend-install frontend-dev frontend-lint frontend-format frontend-check frontend-test frontend-test-e2e frontend-build check-all
+.PHONY: frontend-install frontend-dev frontend-lint frontend-format frontend-check frontend-test frontend-test-e2e frontend-build check-all e2e
 
 help:
 	@echo "Sistema de Reserva de Armarios - comandos disponiveis:"
@@ -45,7 +45,8 @@ help:
 	@echo "  make frontend-format - formata o codigo do frontend"
 	@echo "  make frontend-check - confere lint e formatacao do frontend"
 	@echo "  make frontend-test  - roda os testes do Vitest"
-	@echo "  make frontend-test-e2e - roda os testes do Playwright"
+	@echo "  make frontend-test-e2e - roda o Playwright no site que ja esta no ar (localhost:5173)"
+	@echo "  make e2e            - sobe uma stack separada, roda o Playwright e apaga tudo no final"
 	@echo "  make frontend-build - gera o build do frontend"
 	@echo "  make check-all      - confere backend e frontend de uma vez"
 
@@ -142,4 +143,7 @@ frontend-build:
 
 check-all:
 	$(RUFF) format --check .
-	$(MAKE) lint test frontend-check frontend-test frontend-build frontend-test-e2e
+	$(MAKE) lint test frontend-check frontend-test frontend-build e2e
+
+e2e:
+	node frontend/scripts/e2e.mjs
