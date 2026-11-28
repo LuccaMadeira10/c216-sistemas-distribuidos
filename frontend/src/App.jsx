@@ -1,7 +1,18 @@
+import { useState } from "react";
+import { Navbar } from "./components/Navbar";
+import { BoasVindas } from "./pages/BoasVindas";
+
 export default function App() {
+  const [pagina, setPagina] = useState("inicio");
+
   return (
-    <main className="min-h-screen bg-stone-50 p-8 text-stone-900">
-      <h1 className="text-2xl font-bold">GuardAqui-INATEL</h1>
-    </main>
+    <div className="min-h-screen bg-stone-50 text-stone-900">
+      <Navbar paginaAtual={pagina} onNavegar={setPagina} />
+      <main className="mx-auto max-w-6xl px-4 sm:px-6">
+        {pagina === "inicio" && (
+          <BoasVindas onComecar={() => setPagina("armarios")} />
+        )}
+      </main>
+    </div>
   );
 }
