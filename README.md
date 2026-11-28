@@ -11,7 +11,7 @@ Enxerguei isso como uma melhoria para não depender de funcionários e melhorar 
 
 ## Tecnologias
 
-Nesta etapa inicial, o backend já está configurado com:
+O backend usa:
 
 - Python 3.11 ou superior
 - Poetry, para o gerenciamento das dependências
@@ -21,38 +21,33 @@ Nesta etapa inicial, o backend já está configurado com:
 - Makefile, para centralizar os comandos
 - Docker e Docker Compose, para rodar os serviços em containers
 - PostgreSQL, como banco de dados
+- SQLAlchemy e Alembic, para acessar o banco e versionar as tabelas
 - GitHub Actions, para o CI
 
-Por enquanto as reservas ficam em memória, então somem quando a API reinicia. O Docker Compose já sobe o backend junto com o PostgreSQL, mas o backend ainda não se conecta ao banco.
+As reservas ficam salvas no PostgreSQL, então continuam lá mesmo depois de reiniciar a API ou os containers.
 
-## API
+## Funcionalidades
 
 A biblioteca tem 100 armários, numerados de 1 a 100.
 
-| Método | Caminho | O que faz |
-| --- | --- | --- |
-| GET | `/` | mostra se a API está funcionando |
-| GET | `/armarios` | lista os armários (dá pra filtrar com `?status=disponivel` ou `?status=reservado`) |
-| GET | `/reservas` | lista as reservas |
-| GET | `/reservas/{reserva_id}` | busca uma reserva |
-| GET | `/reservas/matricula/{matricula}` | busca a reserva de um aluno pela matrícula |
-| POST | `/reservas` | faz uma reserva |
-| PUT | `/reservas/{reserva_id}` | edita todos os dados da reserva |
-| PATCH | `/reservas/{reserva_id}` | edita só os campos enviados, por exemplo para trocar de armário |
-| DELETE | `/reservas/{reserva_id}` | cancela a reserva e libera o armário |
+- **Ver os armários:** lista todos e mostra quais estão livres e quais estão reservados, com filtro por disponibilidade.
+- **Reservar um armário:** o aluno escolhe um armário livre e informa nome, matrícula e o que vai guardar.
+- **Consultar a reserva:** o aluno encontra a própria reserva pela matrícula.
+- **Editar a reserva:** dá pra corrigir os dados ou trocar de armário.
+- **Cancelar a reserva:** apaga a reserva e o armário volta a ficar livre.
+
+Um armário só pode ter uma reserva, e cada matrícula também.
 
 Exemplo de reserva:
 
 ```json
 {
   "numero_armario": 12,
-  "nome": "Ana Souza",
+  "nome": "Matheus",
   "matricula": 1234,
   "descricao": "Notebook e livros"
 }
 ```
-
-Todos os campos são obrigatórios e a matrícula vai de 1 a 9999. Um armário só pode ter uma reserva, e cada matrícula também só pode ter uma reserva. Se tentar reservar um armário ocupado ou usar uma matrícula que já tem reserva, a API responde `409`.
 
 Com a API rodando, dá pra testar tudo em http://localhost:8001/docs.
 
@@ -66,7 +61,9 @@ Precisa ter o Docker e o Docker Compose instalados.
 make docker-up
 ```
 
-A API fica disponível em http://localhost:8001.
+A API fica disponível em http://localhost:8001. Antes de subir, o backend aplica as migrations sozinho, então a tabela de reservas já é criada.
+
+Se mudou alguma coisa no código, rode `make docker-build` antes do `make docker-up`.
 
 Para parar os containers:
 
@@ -78,16 +75,32 @@ Também tem os comandos `make docker-build`, `make docker-logs`, `make docker-re
 
 ### Sem Docker
 
-Precisa ter o Python 3.11 ou superior, o Poetry e o Make instalados.
+Precisa ter o Python 3.11 ou superior, o Poetry e o Make instalados. O banco continua rodando pelo Docker, na porta 5433.
 
 ```
 make install
+docker compose up -d db
+make db-upgrade
 make run
 ```
 
 A API fica disponível em http://localhost:8001.
 
+## Migrations
+
+- `make db-upgrade` aplica as migrations no banco
+- `make db-current` mostra em qual migration o banco está
+- `make db-migration msg="descricao"` gera uma migration nova depois de mudar um model
+
 ## Testes
+
+Os testes de integração usam um banco separado, o `armarios_test`, pra não mexer nas reservas de verdade. Na primeira vez, com os containers rodando, crie esse banco:
+
+```
+make db-test-create
+```
+
+Depois é só rodar:
 
 ```
 make test
