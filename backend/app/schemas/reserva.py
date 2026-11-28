@@ -32,5 +32,7 @@ class ReservaUpdate(BaseModel):
 
 
 class Reserva(ReservaCreate):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     criada_em: datetime

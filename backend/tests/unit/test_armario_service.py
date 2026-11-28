@@ -1,10 +1,26 @@
-from app.schemas.reserva import ReservaCreate
+from unittest.mock import MagicMock
+
+import pytest
+
+from app.models.reserva import Reserva
 from app.services import armario as armario_service
-from app.services import reserva as reserva_service
 
 
-def test_sem_reservas_todos_os_armarios_estao_livres():
-    armarios = armario_service.listar_armarios()
+@pytest.fixture
+def repository(monkeypatch):
+    repository = MagicMock()
+    repository.get_all.return_value = []
+    monkeypatch.setattr(armario_service, "ReservaRepository", lambda db: repository)
+    return repository
+
+
+@pytest.fixture
+def com_reserva_no_12(repository, dados_reserva):
+    repository.get_all.return_value = [Reserva(id=1, **dados_reserva)]
+
+
+def test_sem_reservas_todos_os_armarios_estao_livres(repository):
+    armarios = armario_service.listar_armarios(None)
 
     assert len(armarios) == 100
     assert armarios[0] == {"numero": 1, "reservado": False}
@@ -12,19 +28,15 @@ def test_sem_reservas_todos_os_armarios_estao_livres():
     assert not any(armario["reservado"] for armario in armarios)
 
 
-def test_armario_com_reserva_aparece_como_reservado(dados_reserva):
-    reserva_service.criar_reserva(ReservaCreate(**dados_reserva))
-
-    armarios = armario_service.listar_armarios()
+def test_armario_com_reserva_aparece_como_reservado(com_reserva_no_12):
+    armarios = armario_service.listar_armarios(None)
 
     assert armarios[11] == {"numero": 12, "reservado": True}
 
 
-def test_filtros_de_disponivel_e_reservado(dados_reserva):
-    reserva_service.criar_reserva(ReservaCreate(**dados_reserva))
-
-    disponiveis = armario_service.listar_armarios("disponivel")
-    reservados = armario_service.listar_armarios("reservado")
+def test_filtros_de_disponivel_e_reservado(com_reserva_no_12):
+    disponiveis = armario_service.listar_armarios(None, "disponivel")
+    reservados = armario_service.listar_armarios(None, "reservado")
 
     assert len(disponiveis) == 99
     assert {"numero": 12, "reservado": False} not in disponiveis

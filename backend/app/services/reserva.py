@@ -1,80 +1,68 @@
-from datetime import datetime
-
+from app.models.reserva import Reserva
+from app.repositories.reserva import ReservaRepository
 from app.schemas.reserva import ReservaCreate, ReservaUpdate
-
-# por enquanto as reservas ficam em memoria e somem quando a API reinicia
-reservas = {}
-next_id = 1
 
 
 class ConflitoReserva(Exception):
     pass
 
 
-def verificar_conflitos(numero_armario: int, matricula: int, reserva_id=None):
-    for reserva in reservas.values():
-        if reserva["id"] == reserva_id:
-            continue
-        if reserva["numero_armario"] == numero_armario:
-            raise ConflitoReserva("Esse armario ja esta reservado")
-        if reserva["matricula"] == matricula:
-            raise ConflitoReserva("Essa matricula ja tem uma reserva")
+def verificar_conflitos(repository, numero_armario, matricula, reserva_id=None):
+    # a propria reserva nao conta como conflito quando esta sendo editada
+    dono_do_armario = repository.get_by_armario(numero_armario)
+    if dono_do_armario is not None and dono_do_armario.id != reserva_id:
+        raise ConflitoReserva("Esse armario ja esta reservado")
+
+    reserva_da_matricula = repository.get_by_matricula(matricula)
+    if reserva_da_matricula is not None and reserva_da_matricula.id != reserva_id:
+        raise ConflitoReserva("Essa matricula ja tem uma reserva")
 
 
-def listar_reservas():
-    return list(reservas.values())
+def listar_reservas(db):
+    return ReservaRepository(db).get_all()
 
 
-def buscar_reserva(reserva_id: int):
-    return reservas.get(reserva_id)
+def buscar_reserva(db, reserva_id: int):
+    return ReservaRepository(db).get_by_id(reserva_id)
 
 
-def buscar_por_matricula(matricula: int):
-    for reserva in reservas.values():
-        if reserva["matricula"] == matricula:
-            return reserva
-    return None
+def buscar_por_matricula(db, matricula: int):
+    return ReservaRepository(db).get_by_matricula(matricula)
 
 
-def criar_reserva(dados: ReservaCreate):
-    global next_id
-
-    verificar_conflitos(dados.numero_armario, dados.matricula)
-
-    nova_reserva = {"id": next_id, **dados.model_dump(), "criada_em": datetime.now()}
-    reservas[next_id] = nova_reserva
-    next_id += 1
-    return nova_reserva
+def criar_reserva(db, dados: ReservaCreate):
+    repository = ReservaRepository(db)
+    verificar_conflitos(repository, dados.numero_armario, dados.matricula)
+    return repository.create(Reserva(**dados.model_dump()))
 
 
-def substituir_reserva(reserva_id: int, dados: ReservaCreate):
-    reserva_atual = buscar_reserva(reserva_id)
+def substituir_reserva(db, reserva_id: int, dados: ReservaCreate):
+    repository = ReservaRepository(db)
+    reserva_atual = repository.get_by_id(reserva_id)
     if reserva_atual is None:
         return None
 
-    verificar_conflitos(dados.numero_armario, dados.matricula, reserva_id)
-
-    reservas[reserva_id] = {
-        "id": reserva_id,
-        **dados.model_dump(),
-        "criada_em": reserva_atual["criada_em"],
-    }
-    return reservas[reserva_id]
+    verificar_conflitos(repository, dados.numero_armario, dados.matricula, reserva_id)
+    return repository.update(reserva_atual, dados.model_dump())
 
 
-def atualizar_reserva(reserva_id: int, dados: ReservaUpdate):
-    reserva_atual = buscar_reserva(reserva_id)
+def atualizar_reserva(db, reserva_id: int, dados: ReservaUpdate):
+    repository = ReservaRepository(db)
+    reserva_atual = repository.get_by_id(reserva_id)
     if reserva_atual is None:
         return None
 
     alteracoes = dados.model_dump(exclude_unset=True)
-    numero_armario = alteracoes.get("numero_armario", reserva_atual["numero_armario"])
-    matricula = alteracoes.get("matricula", reserva_atual["matricula"])
-    verificar_conflitos(numero_armario, matricula, reserva_id)
+    numero_armario = alteracoes.get("numero_armario", reserva_atual.numero_armario)
+    matricula = alteracoes.get("matricula", reserva_atual.matricula)
+    verificar_conflitos(repository, numero_armario, matricula, reserva_id)
 
-    reserva_atual.update(alteracoes)
-    return reserva_atual
+    return repository.update(reserva_atual, alteracoes)
 
 
-def cancelar_reserva(reserva_id: int):
-    return reservas.pop(reserva_id, None)
+def cancelar_reserva(db, reserva_id: int):
+    repository = ReservaRepository(db)
+    reserva = repository.get_by_id(reserva_id)
+    if reserva is None:
+        return None
+    return repository.delete(reserva)

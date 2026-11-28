@@ -1,10 +1,10 @@
+from app.repositories.reserva import ReservaRepository
 from app.schemas.armario import TOTAL_ARMARIOS
-from app.services import reserva as reserva_service
 
 
-def listar_armarios(status: str | None = None):
-    reservas = reserva_service.listar_reservas()
-    ocupados = {reserva["numero_armario"] for reserva in reservas}
+def listar_armarios(db, status: str | None = None):
+    reservas = ReservaRepository(db).get_all()
+    ocupados = {reserva.numero_armario for reserva in reservas}
 
     armarios = [
         {"numero": numero, "reservado": numero in ocupados}
