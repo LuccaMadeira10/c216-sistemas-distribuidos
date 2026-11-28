@@ -11,13 +11,15 @@ COMPOSE := docker compose
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install check test coverage lint format run clean shell docker-build docker-up docker-down docker-logs docker-restart docker-clean
+.PHONY: help install check test test-unit test-integration coverage lint format run clean shell docker-build docker-up docker-down docker-logs docker-restart docker-clean
 
 help:
 	@echo "Sistema de Reserva de Armarios - comandos disponiveis:"
 	@echo "  make install        - instala as dependencias do backend"
 	@echo "  make check          - confere se o poetry.lock esta atualizado"
 	@echo "  make test           - roda os testes do backend"
+	@echo "  make test-unit      - roda so os testes unitarios"
+	@echo "  make test-integration - roda so os testes de integracao"
 	@echo "  make coverage       - roda os testes e gera o relatorio de cobertura"
 	@echo "  make lint           - procura problemas no codigo"
 	@echo "  make format         - formata o codigo do backend"
@@ -39,6 +41,12 @@ check:
 
 test:
 	$(PYTEST)
+
+test-unit:
+	$(PYTEST)/unit
+
+test-integration:
+	$(PYTEST)/integration
 
 coverage:
 	$(COVERAGE)

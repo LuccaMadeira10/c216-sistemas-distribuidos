@@ -1,11 +1,5 @@
 import pytest
 
-from app.api.routes.status import verificar_status
-
-
-def test_verificar_status_retorna_ok():
-    assert verificar_status() == {"status": "ok"}
-
 
 def test_get_na_raiz_retorna_200(cliente):
     resposta = cliente.get("/")
