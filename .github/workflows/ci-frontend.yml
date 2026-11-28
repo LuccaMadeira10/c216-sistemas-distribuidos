@@ -4,10 +4,18 @@ on:
   push:
     paths:
       - "frontend/**"
+      - "backend/**"
+      - "compose.yaml"
+      - ".env.example"
+      - "Makefile"
       - ".github/workflows/ci-frontend.yml"
   pull_request:
     paths:
       - "frontend/**"
+      - "backend/**"
+      - "compose.yaml"
+      - ".env.example"
+      - "Makefile"
       - ".github/workflows/ci-frontend.yml"
 
 permissions:
@@ -51,8 +59,9 @@ jobs:
       - name: Instalar o Chromium do Playwright
         run: npx playwright install --with-deps chromium
 
-      - name: Rodar os testes e2e
-        run: npm run test:e2e
+      - name: Rodar o e2e com frontend, API e banco
+        run: make e2e
+        working-directory: .
 
       - name: Guardar o relatorio do Playwright
         if: failure()
