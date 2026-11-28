@@ -1,4 +1,4 @@
-# Sistema de Reserva de Armários da Biblioteca — Inatel
+# GuardAqui-INATEL — Sistema de Reserva de Armários da Biblioteca
 
 ## Tema
 
@@ -23,6 +23,14 @@ O backend usa:
 - PostgreSQL, como banco de dados
 - SQLAlchemy e Alembic, para acessar o banco e versionar as tabelas
 - GitHub Actions, para o CI
+
+O frontend usa:
+
+- React e Vite
+- Tailwind CSS, para o visual
+- Biome, para lint e formatação
+- Vitest e Testing Library, para os testes
+- Playwright, para o teste e2e
 
 As reservas ficam salvas no PostgreSQL, então continuam lá mesmo depois de reiniciar a API ou os containers.
 
@@ -50,6 +58,8 @@ Exemplo de reserva:
 ```
 
 Com a API rodando, dá pra testar tudo em http://localhost:8001/docs.
+
+O frontend já tem as telas de boas-vindas, armários e minha reserva, com os pop-ups de reservar, editar e cancelar. Por enquanto ele guarda as reservas só no navegador, e a ligação com a API entra na próxima etapa.
 
 ## Como executar
 
@@ -86,6 +96,17 @@ make run
 
 A API fica disponível em http://localhost:8001.
 
+### Frontend
+
+Precisa ter o Node.js instalado.
+
+```
+make frontend-install
+make frontend-dev
+```
+
+O site abre em http://localhost:5173.
+
 ## Migrations
 
 - `make db-upgrade` aplica as migrations no banco
@@ -110,4 +131,15 @@ Os testes ficam separados em `unit` e `integration`, e dá pra rodar cada parte 
 
 Para ver a cobertura dos testes, rode `make coverage` e abra o arquivo `backend/htmlcov/index.html` no navegador.
 
-O GitHub Actions roda o Ruff e o Pytest em todo push e pull request.
+No frontend:
+
+```
+make frontend-test
+make frontend-test-e2e
+```
+
+Na primeira vez, o Playwright precisa baixar o navegador: `cd frontend` e depois `npx playwright install chromium`.
+
+O `make check-all` confere o backend e o frontend de uma vez.
+
+O GitHub Actions tem um CI para o backend (Ruff e Pytest) e outro para o frontend (Biome, Vitest, build e Playwright). Cada um roda quando a sua pasta muda.
